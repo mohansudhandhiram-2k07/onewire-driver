@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "author": "Mohan Sudhandhiram M",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -57.6,
+      "left": -4.76,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup",
+      "top": -33.6,
+      "left": 143.45,
+      "rotate": 90,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds1",
+      "top": -164.33,
+      "left": 244.08,
+      "attrs": {
+        "deviceID": "010203040501",
+        "temperature": "24.5"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds2",
+      "top": -164.33,
+      "left": 311.28,
+      "attrs": {
+        "deviceID": "010203040502",
+        "temperature": "28.0"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds3",
+      "top": -164.33,
+      "left": 378.48,
+      "attrs": {
+        "deviceID": "010203040505",
+        "temperature": "31.25"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:3V3",
+      "ds3:VCC",
+      "red",
+      [
+        "h0.15",
+        "v-48",
+        "h460.8"
+      ]
+    ],
+    [
+      "ds2:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v38.4",
+        "h-384"
+      ]
+    ],
+    [
+      "ds1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v38.4",
+        "h-297.6"
+      ]
+    ],
+    [
+      "r_pullup:1",
+      "esp:3V3",
+      "red",
+      [
+        "h0",
+        "v-19.2",
+        "h-172.8"
+      ]
+    ],
+    [
+      "r_pullup:2",
+      "ds1:DQ",
+      "green",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "ds2:DQ",
+      "r_pullup:2",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds3:DQ",
+      "r_pullup:2",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds1:GND",
+      "esp:GND.3",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds2:GND",
+      "esp:GND.3",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ds3:GND",
+      "esp:GND.3",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:4",
+      "r_pullup:2",
+      "green",
+      [
+        "h0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
