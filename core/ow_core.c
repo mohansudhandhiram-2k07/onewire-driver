@@ -188,3 +188,13 @@ bool OW_SearchNext(const ow_bus_t *bus, ow_search_t *state) {
 
   return search_result;
 }
+void OW_MatchROM(const ow_bus_t *bus, const uint8_t rom[8]) {
+  OW_WriteByte(bus, OW_CMD_MATCH_ROM);
+  for (uint8_t i = 0; i < 8U; i++) {
+    OW_WriteByte(bus, rom[i]);
+  }
+}
+
+void OW_SkipROM(const ow_bus_t *bus) {
+  OW_WriteByte(bus, OW_CMD_SKIP_ROM); 
+}

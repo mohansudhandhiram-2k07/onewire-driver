@@ -45,6 +45,8 @@ uint8_t OW_CRC8(const uint8_t *data, size_t len);
 
 void OW_SearchInit(ow_search_t *state);
 bool OW_SearchNext(const ow_bus_t *bus, ow_search_t *state);
+void OW_MatchROM(const ow_bus_t *bus, const uint8_t rom[8]);
+void OW_SkipROM(const ow_bus_t *bus);
 
 #ifdef __cplusplus
 }
