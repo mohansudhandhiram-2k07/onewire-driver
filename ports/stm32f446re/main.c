@@ -2,14 +2,7 @@
 #include "ow_core.h"
 #include "ds18b20.h"
 #include "ow_port_stm32.h"
-
-#define MAX_SENSORS 8U
-
-static void print_hex8(uint8_t val) {
-    const char hex[] = "0123456789ABCDEF";
-    char buf[3] = { hex[(val >> 4U) & 0x0FU], hex[val & 0x0FU], '\0' };
-    usart2_print(buf);
-}
+#include "ow_port_usart.h"
 
 static void print_temp_mc(int32_t temp_mc) {
     char buf[16];
@@ -42,44 +35,38 @@ static void print_temp_mc(int32_t temp_mc) {
 int main(void) {
     system_clock_180mhz_init();
     usart2_init_115200();
-    const ow_bus_t *bus = OW_Port_STM32_Init();
+    OW_USART_Init();
 
-    usart2_print("\r\n--- Nucleo-F446RE 1-Wire Master (180 MHz) ---\r\n");
-
-    uint8_t roms[MAX_SENSORS][8];
-    uint8_t count = 0U;
-    ow_search_t search;
-    OW_SearchInit(&search);
-
-    while ((count < MAX_SENSORS) && OW_SearchNext(bus, &search)) {
-        for (uint8_t i = 0U; i < 8U; i++) {
-            roms[count][i] = search.rom_no[i];
-        }
-        usart2_print("Found ROM: ");
-        for (uint8_t i = 0U; i < 8U; i++) {
-            print_hex8(roms[count][i]);
-            if (i < 7U) usart2_print(":");
-        }
-        usart2_print(" [CRC OK]\r\n");
-        count++;
-    }
-
-    if (count == 0U) {
-        usart2_print("No 1-Wire devices detected on PA8!\r\n");
-    }
+    usart2_print("\r\n--- Nucleo-F446RE 1-Wire via USART1 Half-Duplex (PA9) ---\r\n");
 
     while (1) {
-        if (count > 0U && DS18B20_StartConversionAll(bus) == DS18B20_OK) {
-            delay_ms(750U);
-            for (uint8_t i = 0U; i < count; i++) {
-                int32_t temp_mc = 0;
-                if (DS18B20_ReadTempMilliC(bus, roms[i], &temp_mc) == DS18B20_OK) {
-                    usart2_print("Sensor -> ");
-                    print_temp_mc(temp_mc);
-                    usart2_print(" C\r\n");
-                } else {
-                    usart2_print("Sensor -> CRC/Read Error\r\n");
-                }
+        if (!OW_USART_Reset()) {
+            usart2_print("No DS18B20 presence on PA9!\r\n");
+            delay_ms(1000U);
+            continue;
+        }
+
+        OW_USART_WriteByte(OW_CMD_SKIP_ROM);
+        OW_USART_WriteByte(DS18B20_CMD_CONVERT_T);
+        delay_ms(750U);
+
+        if (OW_USART_Reset()) {
+            OW_USART_WriteByte(OW_CMD_SKIP_ROM);
+            OW_USART_WriteByte(DS18B20_CMD_READ_SCRATCHPAD);
+
+            uint8_t sp[9];
+            for (uint8_t i = 0U; i < 9U; i++) {
+                sp[i] = OW_USART_ReadByte();
+            }
+
+            if (OW_CRC8(sp, 9U) == 0U) {
+                int16_t raw = (int16_t)(((uint16_t)sp[1] << 8U) | sp[0]);
+                int32_t temp_mc = ((int32_t)raw * 1000) / 16;
+                usart2_print("USART1 Sensor -> ");
+                print_temp_mc(temp_mc);
+                usart2_print(" C [CRC OK]\r\n");
+            } else {
+                usart2_print("CRC Error!\r\n");
             }
         }
         delay_ms(1250U);
