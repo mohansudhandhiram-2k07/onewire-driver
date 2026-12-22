@@ -10,4 +10,4 @@ void delay_ms(uint32_t ms);
 
 const ow_bus_t *OW_Port_STM32_Init(void);
 
-#endif /* OW_PORT_STM32_H */
+#endif
